@@ -1,3 +1,5 @@
+[![CI](https://github.com/DioDateUs/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/DioDateUs/myportofolio_mobile/actions/workflows/main.yaml)
+
 # MyPortfolio Mobile
 
 Nama : Deodatus Kevin Sihaloho
@@ -8,7 +10,14 @@ Kelas : PBP F
 
 ## Deskripsi Proyek
 
-Aplikasi ini adalah versi *mobile multiplatform* (berbasis Flutter) dari portofolio pribadi interaktif yang dirancang untuk menampilkan profil, latar belakang akademik (*education*), proyek, serta pengalaman organisasi. Proyek ini ditujukan untuk tugas individu mata kuliah Pemrograman Berbasis Platform Semester Gasal 2026/2027.
+Aplikasi ini adalah versi *mobile multiplatform* (berbasis Flutter) dari portofolio pribadi interaktif yang terintegrasi dengan backend Django REST Framework (DRF) untuk menampilkan dan mengelola proyek (*Projects*) serta bidang minat (*Interests*). Proyek ini ditujukan untuk tugas individu mata kuliah Pemrograman Berbasis Platform Semester Gasal 2026/2027.
+
+- **Repositori Backend Django**: [DioDateUs/myportofolio](https://github.com/DioDateUs/myportofolio)
+- **URL Backend / API (PWS)**: `https://deodatus-kevin-myportofolio.pws.cs.ui.ac.id`
+- **Endpoint API Utama**:
+  - `GET` / `POST` `/api/v1/projects/`
+  - `GET` / `POST` `/api/v1/interests/` & `PATCH` / `DELETE` `/api/v1/interests/<uuid>/`
+  - `POST` `/api/v1/auth/token/` & `POST` `/api/v1/auth/logout/`
 
 ## Setup
 
@@ -19,7 +28,7 @@ Sebelum memulai, pastikan **Flutter SDK** dan **Dart SDK** sudah terpasang serta
 Buka terminal, lalu jalankan:
 
 ```bash
-git clone https://github.com/<username>/myportofolio_mobile.git
+git clone https://github.com/DioDateUs/myportofolio_mobile.git
 cd myportofolio_mobile
 ```
 
@@ -31,40 +40,46 @@ Unduh seluruh paket dan pustaka yang dibutuhkan proyek berdasarkan `pubspec.yaml
 flutter pub get
 ```
 
-### 3. Periksa kualitas & konfigurasi kode
+### 3. Generate kode serialisasi JSON (`build_runner`)
 
-Sebelum aplikasi dijalankan, pastikan tidak ada *error* atau *warning* sintaksis dengan menjalankan:
+Berkas hasil generasi `*.g.dart` tidak disimpan di Git (diabaikan di `.gitignore`), jadi jalankan perintah berikut setelah `flutter pub get` atau setiap kali model di `lib/models/` diubah:
 
 ```bash
-flutter analyze
+dart run build_runner build --delete-conflicting-outputs
 ```
 
-### 4. Periksa perangkat target yang tersedia
+### 4. Periksa pemformatan, analisis statis, dan pengujian
 
-Pastikan peramban (seperti Google Chrome), emulator Android, atau perangkat fisik sudah terdeteksi:
+Pastikan seluruh pemeriksaan lokal lolos sebelum melakukan commit:
 
 ```bash
-flutter devices
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
 ```
 
 ### 5. Jalankan aplikasi
 
-Untuk menjalankan aplikasi di peramban Google Chrome:
+Pastikan backend Django sudah berjalan (`python manage.py runserver`) jika menguji terhadap server lokal, atau arahkan `API_BASE_URL` ke URL PWS yang sudah di-*deploy*.
 
-```bash
-flutter run -d chrome
-```
-
-Atau untuk menjalankan di emulator / perangkat yang sedang aktif:
-
-```bash
-flutter run
-```
+- **Google Chrome (Web) ke backend lokal**:
+  ```bash
+  flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000
+  ```
+- **Google Chrome (Web) ke backend PWS**:
+  ```bash
+  flutter run -d chrome --dart-define=API_BASE_URL=https://deodatus-kevin-myportofolio.pws.cs.ui.ac.id
+  ```
+- **Android Emulator** *(default mengarah ke `http://10.0.2.2:8000`)*:
+  ```bash
+  flutter run
+  ```
 
 ## Progres Mingguan
 
 1. Tugas 7: Setup proyek Flutter `myportofolio_mobile`, pemisahan struktur `main.dart` dan `menu.dart`, pembuatan *reusable widgets* (`InfoCard` dan `ItemCard`), kustomisasi tema warna *Space*, serta implementasi umpan balik interaktif menggunakan `SnackBar`.
 2. Tugas 8: Implementasi navigasi (`Navigator.push`, `pushReplacement`, `pop`), *Left Drawer*, *refactoring* direktori `screens/` dan `widgets/`, serta pembuatan halaman formulir baru `EducationFormPage` (`lib/screens/education_form.dart`) lengkap dengan `showDatePicker()`, validasi menyeluruh, dan `AlertDialog` ringkasan.
+3. Tugas 9: Integrasi penuh dengan backend DRF (`Project` dan `Interest`) menggunakan `@JsonSerializable`, `ApiClient`, `FutureBuilder`, `RefreshIndicator`, autentikasi token (`AuthState`, `MultiProvider`, `LoginScreen`, `ensureLoggedIn`), fitur ekstra `PATCH` & `DELETE` terautentikasi untuk `Interest`, unit test `MockClient`, serta pipeline CI/CD GitHub Actions (`very_good_workflows` + `build_apk`).
 
 ### Tugas 7
 
@@ -100,7 +115,6 @@ flutter run
 
 6. *Hot reload* adalah fitur di Flutter yang nyuntikkan perubahan kode sumber Dart yang baru disimpan langsung ke dalam Dart Virtual Machine (VM) yang lagi jalan, terus Flutter otomatis membangun ulang (*rebuild*) *widget tree* dalam hitungan milidetik **tanpa** menghapus *state* aplikasi yang lagi aktif. Bedanya sama *hot restart*, kalau *hot restart* itu ngulang eksekusi aplikasi dari awal lagi (mulai dari fungsi `main()` dan `initState()`), sehingga seluruh *state* yang tadinya tersimpan di memori bakal di-reset ke nilai awal, meskipun prosesnya tetap jauh lebih cepat daripada *full restart* karena ga perlu mengompilasi ulang kode native (Gradle/Xcode). Kita ga bisa cuma ngandalin *hot reload* dan harus melakukan *hot restart* kalau kita ngubah nilai inisialisasi variabel global/`static`, ngubah isi fungsi `main()` atau `initState()`, atau ngubah struktur kelas dari `StatelessWidget` jadi `StatefulWidget` (dan sebaliknya), serta waktu kita ngubah daftar `final List<ItemHomepage> items` yang diinisialisasi saat objek halaman pertama kali dibuat. Sedangkan *full restart* (stop lalu `flutter run` ulang) harus dilakukan kalau kita nambahin *dependency*/paket baru di `pubspec.yaml`, nambahin aset gambar/font baru, atau ngubah konfigurasi native di folder `android/`, `ios/`, atau `web/`.
 
-
 ### Tugas 8
 
 1. Ketiga metode *Navigator* ini kerjanya di atas tumpukan (*stack*) halaman atau *route*:
@@ -127,8 +141,25 @@ Contoh nilai yang ditolak oleh validasi di `EducationFormPage`:
 
 Memilih jenis input atau `keyboardType` (seperti `TextInputType.numberWithOptions(decimal: true)` atau `TextInputType.url`) aja belum cukup karena `keyboardType` cuma sekadar saran tampilan papan ketik ke OS—pengguna tetap bisa menempel (*paste*) teks sembarangan, mengetik di keyboard fisik (misalnya pas dijalankan di web/Chrome), mengosongkan input, atau memasukkan angka di luar rentang logis (kayak IPK `99.9` atau `-1`). Jadi validasi eksplisit lewat `validator` tetap wajib ada buat menjamin integritas data.
 
+### Assignment 9
+
+1. Memakai `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)` ngasih *type safety* di waktu kompilasi sekaligus ngejaga kontrak antara model Dart dan serializer DRF tetap sinkron di satu tempat (`lib/models/interest.dart`). Kalau kita ngirim `Map<String, dynamic>` mentah langsung dari *widget*, kunci JSON-nya cuma berupa string biasa yang rawan *typo* (misalnya salah nulis `'starCount'` padahal di DRF `'star_count'`), ga ada pengecekan tipe data saat kompilasi, dan logika *mapping* bakal berantakan di tiap *screen*. Dengan `FieldRename.snake`, field Dart bergaya `camelCase` kayak `starCount` dan `isStarred` otomatis dipetakan ke `star_count` dan `is_starred`. Sementara `@JsonKey(includeToJson: false)` pada `id`, `starCount`, dan `isStarred` mastiin field *read-only* yang dihasilkan server itu ga ikut terkirim saat `POST` atau `PATCH`. Salah satu *bug* nyata yang dicegah pada model `Interest` aku adalah *bug* deserialisasi `type 'Null' is not a subtype of type 'String'` saat field `image` di Django (`URLField(blank=True, null=True)`) bernilai `null`—karena kita pasang `@JsonKey(defaultValue: '')`, nilai `null` dari API otomatis jadi string kosong `''` tanpa bikin layar daftar *crash*, sekaligus mencegah kita ga sengaja ngirim `id: null` atau `star_count: 0` ke body `POST /api/v1/interests/`.
+
+2. `Future` yang diteruskan ke `FutureBuilder` wajib diinisialisasi di dalam `initState()` (kayak `_interestsFuture = context.read<ApiClient>().getInterests();` di `InterestListScreen`) karena metode `build()` di Flutter bisa dipanggil berkali-kali setiap ada perubahan *layout*, animasi, *keyboard*, atau `setState()` dari *parent*. Kalau `getInterests()` dipanggil langsung di dalam `build()`, tiap kali *widget* dibangun ulang aplikasi bakal terus-terusan nembak request HTTP baru ke server Django dan bikin tampilan kedip-kedip masuk status *loading* terus (*infinite refetch*). Sedangkan di `ApiClient`, melempar `ApiException(statusCode, body)` saat status HTTP non-2xx jauh lebih baik daripada ngembaliin `null` karena:
+- `FutureBuilder` langsung tahu request gagal lewat `snapshot.hasError` dan bisa nampilin pesan galat plus tombol **Retry**, bukannya salah ngira data kosong (`[]` atau `null`).
+- Pemanggil di form (`InterestFormPage`) dan detail (`InterestDetailScreen`) bisa membedakan jenis kesalahannya secara presisi berdasarkan `e.statusCode`—misalnya status `401` otomatis nge-trigger `authState.logout()` dan minta login ulang, status `403` nampilin pesan izin ditolak, dan error lainnya nampilin `SnackBar` yang informatif.
+
+3. `SessionAuthentication` milik Django bergantung pada *cookie* sesi (`sessionid`) yang disimpan otomatis oleh browser plus proteksi token CSRF (`X-CSRFToken`) di tiap permintaan *write*, sehingga cocok banget untuk web browser di mana *cookie* dan halaman HTML dikelola dalam satu origin yang sama. Sebaliknya, `TokenAuthentication` milik DRF bersifat *stateless* di sisi klien: klien menukar *username* dan *password* ke `/api/v1/auth/token/` untuk dapet string token, lalu mengirimnya secara eksplisit lewat header `Authorization: Token <key>` di setiap permintaan terautentikasi tanpa bergantung pada manajemen *cookie* atau CSRF. `myportofolio_mobile` pakai `TokenAuthentication` karena aplikasi Flutter berjalan lintas platform (Android native & web dengan origin berbeda), jadi jauh lebih bersih, konsisten, dan aman nyimpen token di `AuthState` lalu menyertakannya di header HTTP. Di sisi lain, `SessionAuthentication` tetap diaktifkan di `REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"]` pada backend Django supaya halaman web Django dari Tutorial 04–07 (AJAX *star*, *edit modal*, dan Browsable API DRF) tetap bisa berfungsi normal menggunakan sesi login browser tanpa rusak.
+
+4. Di `.github/workflows/main.yaml`, ada dua *job* utama:
+- Job `build` memanggil *reusable workflow* `VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2`. Di balik layar, workflow ini memasang Flutter, menjalankan `flutter pub get`, menjalankan perintah `setup` (`dart run build_runner build --delete-conflicting-outputs`) buat membangkitkan ulang semua file `*.g.dart`, lalu memeriksa pemformatan kode (`dart format --output=none --set-exit-if-changed`), menjalankan analisis statis (`flutter analyze`), dan mengeksekusi seluruh unit/widget test (`flutter test --coverage` termasuk `test/api_client_test.dart`) dengan pengecualian cakupan `**/*.g.dart`.
+- Job `build_apk` memiliki `needs: build`, jadi cuma jalan kalau seluruh pemeriksaan kualitas di job `build` lolos hijau. Job ini mengunduh dependensi, membangkitkan file `*.g.dart` lagi, mengompilasi APK rilis Android (`flutter build apk --release`), lalu mengunggah `app-release.apk` sebagai *artifact* bernama `app-release-apk` lewat `actions/upload-artifact@v4`.
+
+Berkas `*.g.dart` tetap dimasukkan ke `.gitignore` meskipun CI membutuhkannya karena berkas tersebut adalah *build artifact* hasil generasi otomatis dari kode sumber model (`project.dart` dan `interest.dart`), bukan kode yang ditulis manual. Menyimpannya di Git hanya bikin *diff* pull request penuh kode *boilerplate*, rawan *merge conflict* antar-branch, dan berisiko tidak sinkron (*stale*) kalau seseorang lupa menjalankan `build_runner`. Karena CI selalu menjalankan `dart run build_runner build --delete-conflicting-outputs` secara otomatis sebelum menganalisis dan mem-build APK, hasil generasinya dijamin selalu bersih dan sesuai dengan versi model terbaru.
+
 ## Keterangan Penggunaan AI (AI Disclosure)
 
-- **Bagian yang dibantu AI**: Merapikan struktur impor `material_ui`, menyusun kerangka awal `EducationFormPage`.
-- **Strategi prompting**: aku memberikan file spesifikasi tugas/tutorial dan memverifikasi langsung konteks proyek yang sedang aktif (`lib/main.dart`, `lib/screens/`, `lib/widgets/`) agar kode yang dihasilkan tetap konsisten dengan tema warna *Space* dan struktur proyek yang sudah ada.
-- **Evaluasi & perbaikan manual**: aku meninjau ulang hasil kode dari AI, memastikan pengujian manual berjalan di Chrome, lalu memperbaiki bagian yang dirasa tidak sesuai dengan kesesuaian pada bagian lain yang dikejrakan manual.
+Dalam pengerjaan Tugas 7, Tugas 8, dan Assignment 9, aku menggunakan asisten AI **Antigravity (Google Deepmind)** sebagai alat bantu pemrograman (*coding assistant*).
+- **Bagian yang dibantu AI**: membantu merapikan struktur impor `material_ui`, menyusun kerangka awal `EducationFormPage`, merencanakan pemecahan *Conventional Commits* untuk Assignment 9
+- **Strategi prompting**: aku memberikan spesifikasi tugas dan tautan repositori backend Django (`DioDateUs/myportofolio`), lalu meminta rencana arsitektur dan pembagian commit terlebih dahulu sebelum mengubah kode agar tetap sinkron dengan endpoint DRF `/api/v1/interests/` dan tema *Space* yang sudah ada.
+- **Evaluasi & perbaikan manual** : aku meninjau ulang hasil kode dari AI, memastikan pengujian manual berjalan di Chrome, lalu memperbaiki bagian yang dirasa tidak sesuai dengan kesesuaian pada bagian lain yang dikejrakan manual.
