@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/interest_form.dart';
+import 'package:myportofolio_mobile/screens/interest_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
@@ -78,13 +79,27 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.school_outlined),
-            title: const Text('Add Education'),
+            leading: const Icon(Icons.interests_outlined),
+            title: const Text('Interests'),
             onTap: () {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (context) => const EducationFormPage(),
+                  builder: (context) => const InterestListScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_box_outlined),
+            title: const Text('Add Interest'),
+            onTap: () async {
+              final ok = await ensureLoggedIn(context);
+              if (!ok || !context.mounted) return;
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => const InterestFormPage(),
                 ),
               );
             },
