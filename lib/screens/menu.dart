@@ -21,12 +21,12 @@ class MyHomePage extends StatelessWidget {
       const Color(0xFF5B21B6),
     ), // Nebula Purple
     ItemHomepage(
-      "Lihat Education",
-      Icons.school,
+      "Lihat Interests",
+      Icons.interests,
       const Color(0xFF0F766E),
     ), // Galactic Teal
     ItemHomepage(
-      "Tambah Edukasi",
+      "Tambah Interest",
       Icons.add_box,
       const Color(0xFF0369A1),
     ), // Cosmic Sky Blue
